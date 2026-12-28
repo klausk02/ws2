@@ -1,0 +1,1463 @@
+<!DOCTYPE html> <html lang="de"> <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Windshield Protector</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #101726;
+      --bg-surface-elevated: #172136;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+       --accent-blue: #38bdf8;
+      --accent-indigo: #6366f1;
+       --safe-color: #10b981;
+      --safe-bg: rgba(16, 185, 129, 0.12);
+      --safe-border: rgba(16, 185, 129, 0.35);
+       --warn-color: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.4);
+       --danger-red: #f43f5e;
+      --danger-blue: #38bdf8;
+      --danger-border: rgba(244, 63, 94, 0.45);
+       --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --nav-height: 70px;
+    }
+     * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+     html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+     body {
+      display: flex;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.08), transparent 40%);
+    }
+     .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) 16px calc(var(--nav-height) + env(safe-area-inset-bottom) + 20px);
+      position: relative;
+    }
+     .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 4px 12px;
+    }
+     .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+     .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+      flex-shrink: 0;
+    }
+     .brand-text h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+     .brand-text span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+     .location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      max-width: 155px;
+      cursor: pointer;
+    }
+     .location-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+     .notification-banner {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: linear-gradient(135deg, #172542, #111827);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      animation: slideDown 0.28s ease-out;
+    }
+     .notification-banner.visible {
+      display: flex;
+    }
+     @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+     .notif-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+     .notif-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+     .notif-body {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+     .notif-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+     .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+     .view.active {
+      display: flex;
+    }
+     .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+     .card-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+     .status-card {
+      border-radius: 24px;
+      padding: 20px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+     .status-card.risk-none {
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.16), rgba(16, 23, 38, 0.95) 65%);
+      border-color: var(--safe-border);
+    }
+     .status-card.risk-moderate {
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.18), rgba(16, 23, 38, 0.95) 65%);
+      border-color: var(--warn-border);
+    }
+     .status-card.risk-high {
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.22), rgba(56, 189, 248, 0.16) 50%, rgba(16, 23, 38, 0.98) 85%);
+      border-color: var(--danger-border);
+      box-shadow: 0 12px 30px rgba(244, 63, 94, 0.15);
+    }
+     .status-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+     .night-window-badge {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+     .state-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+     .state-badge.covered {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--safe-bg);
+      color: var(--safe-color);
+      border: 1px solid var(--safe-border);
+    }
+     .state-badge.snoozed {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+     .status-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+     .status-icon-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.07);
+    }
+     .risk-none .status-icon-wrap { color: var(--safe-color); background: var(--safe-bg); }
+    .risk-moderate .status-icon-wrap { color: var(--warn-color); background: var(--warn-bg); }
+    .risk-high .status-icon-wrap { color: #fb7185; background: rgba(244, 63, 94, 0.18); }
+     .status-headline {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+     .risk-none .status-headline { color: #34d399; }
+    .risk-moderate .status-headline { color: #fbbf24; }
+    .risk-high .status-headline {
+      background: linear-gradient(90deg, #fb7185, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+     .status-subline {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+     .temp-highlight {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 12px;
+    }
+     .metric-box {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+     .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+     .metric-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+     .metric-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+     .reason-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      border-left: 3px solid var(--accent-blue);
+    }
+     .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      font-family: inherit;
+    }
+     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+     .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25);
+    }
+     .btn-secondary {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+     .btn-success {
+      background: var(--safe-bg);
+      color: #34d399;
+      border: 1px solid var(--safe-border);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+     .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+     .action-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+     .quick-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+     .timeline-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+     .timeline-scroll::-webkit-scrollbar { display: none; }
+     .hour-chip {
+      min-width: 74px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+     .hour-chip.is-coldest {
+      border-color: var(--accent-blue);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+     .hour-time { font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 4px; }
+    .hour-glass { font-size: 0.95rem; font-weight: 700; }
+    .hour-air { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+    .hour-hum { font-size: 0.7rem; color: var(--accent-blue); margin-top: 2px; }
+     .risk-dot { width: 8px; height: 8px; border-radius: 50%; margin: 6px auto 0; }
+    .dot-none { background: var(--safe-color); }
+    .dot-moderate { background: var(--warn-color); }
+    .dot-high { background: var(--danger-red); box-shadow: 0 0 8px var(--danger-red); }
+     .setting-group { display: flex; flex-direction: column; gap: 12px; }
+    .input-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .input-label { font-size: 0.9rem; font-weight: 500; }
+    .input-hint { font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px; }
+     input[type="time"],
+    input[type="text"] {
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+    }
+     input[type="time"]:focus,
+    input[type="text"]:focus { border-color: var(--accent-blue); }
+     .search-box { display: flex; gap: 8px; }
+    .search-box input { flex: 1; min-width: 0; }
+    .search-results { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+     .search-result-item {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+     .search-result-item:hover { border-color: var(--accent-blue); }
+     .saved-home-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+     .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+     .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #273248;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+     .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+     .switch input:checked + .switch-slider { background: #0ea5e9; }
+    .switch input:checked + .switch-slider::before { transform: translateX(20px); }
+     .sensitivity-wrap { display: flex; flex-direction: column; gap: 10px; }
+     input[type="range"].sens-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #f59e0b, #10b981);
+      outline: none;
+    }
+     input[type="range"].sens-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0ea5e9;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+     .sens-labels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+     .sens-pill {
+      text-align: center;
+      font-size: 0.78rem;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+     .sens-pill.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+     .sens-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--bg-base);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+     .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(11, 17, 30, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      z-index: 50;
+    }
+     .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+     .nav-btn.active { color: var(--accent-blue); }
+     .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 12px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+     .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+     @keyframes spin { to { transform: rotate(360deg); } }
+  </style> </head> <body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1"/>
+            <path d="m12 3-2 4h4l-2 4"/>
+            <path d="M7 17v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Windshield Protector</h1>
+          <span id="headerSubtitle">Bereit für den Nacht-Check</span>
+        </div>
+      </div>
+       <button class="location-pill" id="headerLocationBtn" title="Standort ändern">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span id="headerLocationText">Lade Ort...</span>
+      </button>
+    </header>
+     <section class="notification-banner" id="notificationBanner" role="alert">
+      <div class="notif-header">
+        <div class="notif-title" id="notifTitle">❄️ Frost-Warnung</div>
+        <button class="btn-ghost" id="notifCloseBtn" style="padding:4px 8px;border-radius:8px;" aria-label="Schließen">✕</button>
+      </div>
+      <p class="notif-body" id="notifBody"></p>
+      <div class="notif-actions">
+        <button class="btn btn-success" id="btnMarkCovered">✓ Erledigt / Abgedeckt</button>
+        <button class="btn btn-ghost" id="btnSnooze30">⏰ In 30 Min. erinnern</button>
+      </div>
+    </section>
+     <main class="view active" id="viewDashboard">
+      <section class="status-card risk-none" id="statusCard">
+        <div class="status-meta-row">
+          <span class="night-window-badge" id="nightWindowBadge">Heute 20:00 – Morgen 07:15</span>
+          <span class="state-badge" id="nightStateBadge"></span>
+        </div>
+         <div class="status-main">
+          <div class="status-icon-wrap" id="statusIconWrap">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="status-headline" id="statusHeadline">Prüfe Wetterdaten…</h2>
+            <p class="status-subline" id="statusSubline">Open-Meteo Vorhersage wird geladen</p>
+          </div>
+        </div>
+         <div class="temp-highlight">
+          <div class="metric-box">
+            <span class="metric-label">Tiefste Scheibentemp.</span>
+            <div class="metric-value" id="metricGlassTemp">– °C</div>
+            <div class="metric-sub" id="metricGlassTime">–</div>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Luft / Taupunkt / Feuchte</span>
+            <div class="metric-value" id="metricAirTemp">– °C</div>
+            <div class="metric-sub" id="metricMoisture">Taupunkt – · Feuchte –</div>
+          </div>
+        </div>
+         <div class="reason-box" id="statusReason">
+          Tippe auf „Jetzt live prüfen“, um eine sofortige Auswertung der kommenden Nacht zu starten.
+        </div>
+      </section>
+       <div class="action-row">
+        <button class="btn btn-primary" id="btnLiveCheck">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>Jetzt live prüfen</span>
+        </button>
+         <div class="quick-actions-row">
+          <button class="btn btn-secondary" id="btnDashboardCovered" style="padding:10px 12px;font-size:0.8rem;">
+            🛡️ Scheibe abgedeckt
+          </button>
+          <button class="btn btn-secondary" id="btnSimulateAlert" style="padding:10px 12px;font-size:0.8rem;">
+            🔔 Test-Warnung
+          </button>
+        </div>
+      </div>
+       <section class="card">
+        <h3 class="card-title">
+          <span>Nachtverlauf (Scheibentemp.)</span>
+          <span id="sensSummaryBadge" style="color:var(--accent-blue);text-transform:none;">Balanciert</span>
+        </h3>
+        <div class="timeline-scroll" id="hourlyTimeline">
+          <div style="color:var(--text-muted);font-size:0.84rem;padding:8px 0;">Noch keine Daten geladen.</div>
+        </div>
+      </section>
+    </main>
+     <section class="view" id="viewSettings">
+      <div class="card">
+        <h3 class="card-title">Standort</h3>
+        <div class="setting-group">
+          <div class="saved-home-box">
+            <div>
+              <div style="font-size:0.86rem;font-weight:600;" id="activeLocLabel">Aktiver Standort</div>
+              <div style="font-size:0.76rem;color:var(--text-secondary);" id="activeLocCoords">–</div>
+            </div>
+            <button class="btn btn-ghost" id="btnUseGPS" style="padding:8px 10px;font-size:0.78rem;">
+              📍 GPS nutzen
+            </button>
+          </div>
+           <div class="input-row">
+            <div>
+              <div class="input-label">Festen Ort „Zuhause“ bevorzugen</div>
+              <div class="input-hint" id="homeSavedHint">Kein fester Ort gespeichert</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleUseHome" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+           <div>
+            <div class="input-label" style="margin-bottom:6px;">Ort suchen &amp; als „Zuhause“ speichern</div>
+            <div class="search-box">
+              <input type="text" id="citySearchInput" placeholder="z. B. München, Köln, Hamburg…" />
+              <button class="btn btn-secondary" id="btnSearchCity" style="padding:10px 14px;">Suchen</button>
+            </div>
+            <div class="search-results" id="searchResults"></div>
+          </div>
+           <button class="btn btn-ghost" id="btnSaveCurrentAsHome" style="width:100%;">
+            🏠 Aktuellen GPS-Standort als „Zuhause“ speichern
+          </button>
+        </div>
+      </div>
+       <div class="card">
+        <h3 class="card-title">Zeitsteuerung</h3>
+        <div class="setting-group">
+          <div class="input-row">
+            <div>
+              <div class="input-label">Abendliche Warnuhrzeit</div>
+              <div class="input-hint">Prüfung &amp; Erinnerung bei Frostgefahr</div>
+            </div>
+            <input type="time" id="inputWarningTime" value="20:00" />
+          </div>
+           <div class="input-row">
+            <div>
+              <div class="input-label">Geplante Abfahrt (Werktags)</div>
+              <div class="input-hint">Montag bis Freitag</div>
+            </div>
+            <input type="time" id="inputDepWeekday" value="07:15" />
+          </div>
+           <div class="input-row">
+            <div>
+              <div class="input-label">Abweichende Wochenend-Zeit</div>
+              <div class="input-hint">Für Samstag &amp; Sonntag</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleWeekendTime" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+           <div class="input-row" id="weekendTimeRow" style="display:none;">
+            <div>
+              <div class="input-label">Geplante Abfahrt (Wochenende)</div>
+              <div class="input-hint">Samstag &amp; Sonntag</div>
+            </div>
+            <input type="time" id="inputDepWeekend" value="09:00" />
+          </div>
+        </div>
+      </div>
+       <div class="card">
+        <h3 class="card-title">Frost-Sensitivität</h3>
+        <div class="sensitivity-wrap">
+          <input type="range" min="0" max="2" step="1" value="1" class="sens-slider" id="sensSlider" />
+          <div class="sens-labels">
+            <div class="sens-pill" data-sens="0">Vorsichtig</div>
+            <div class="sens-pill active" data-sens="1">Balanciert</div>
+            <div class="sens-pill" data-sens="2">Gelassen</div>
+          </div>
+          <div class="sens-desc" id="sensDescBox"></div>
+        </div>
+      </div>
+       <div class="card">
+        <h3 class="card-title">Benachrichtigungen</h3>
+        <div class="setting-group">
+          <div class="input-row">
+            <div>
+              <div class="input-label">System-Benachrichtigungen</div>
+              <div class="input-hint" id="notifPermStatus">Status wird geprüft…</div>
+            </div>
+            <button class="btn btn-secondary" id="btnRequestNotifPerm" style="padding:8px 12px;font-size:0.8rem;">
+              Aktivieren
+            </button>
+          </div>
+          <div class="input-hint" style="line-height:1.4;">
+            In der Android-App prüft ein Hintergrunddienst automatisch jeden Abend zur gewählten Warnuhrzeit und sendet bei Frostgefahr eine Push-Benachrichtigung – auch wenn die App geschlossen ist.
+          </div>
+        </div>
+      </div>
+    </section>
+     <nav class="bottom-nav" aria-label="Hauptnavigation">
+      <button class="nav-btn active" data-tab="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1"/>
+          <rect x="14" y="3" width="7" height="5" rx="1"/>
+          <rect x="14" y="12" width="7" height="9" rx="1"/>
+          <rect x="3" y="16" width="7" height="5" rx="1"/>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Einstellungen</span>
+      </button>
+    </nav>
+     <div class="toast" id="toast"></div>
+  </div>
+   <script>
+    (function () {
+      "use strict";
+       const STORAGE_KEY = "windshield_protector_v1";
+       const SENSITIVITY_LEVELS = [
+        {
+          id: "cautious",
+          label: "Vorsichtig",
+          moderateMax: 2.0,
+          highMax: 0.5,
+          desc: "Lieber einmal zu viel warnen: Moderat ab ≤ +2,0 °C · Hoch ab ≤ +0,5 °C geschätzter Scheibentemperatur."
+        },
+        {
+          id: "balanced",
+          label: "Balanciert",
+          moderateMax: 0.5,
+          highMax: -1.0,
+          desc: "Standard-Empfehlung: Moderat ab ≤ +0,5 °C · Hoch ab ≤ −1,0 °C geschätzter Scheibentemperatur."
+        },
+        {
+          id: "relaxed",
+          label: "Gelassen",
+          moderateMax: -1.5,
+          highMax: -3.5,
+          desc: "Das schafft der Scheibenwischer: Moderat ab ≤ −1,5 °C · Hoch ab ≤ −3,5 °C geschätzter Scheibentemperatur."
+        }
+      ];
+       const defaultState = {
+        settings: {
+          warningTime: "20:00",
+          depWeekday: "07:15",
+          depWeekend: "09:00",
+          separateWeekend: false,
+          sensitivityIndex: 1,
+          useHomeLocation: false,
+          gpsLocation: {
+            name: "Frankfurt am Main (Standard)",
+            lat: 50.1109,
+            lon: 8.6821,
+            isFallback: true
+          },
+          homeLocation: null
+        },
+        runtime: {
+          coveredNightKey: null,
+          warnedNightKey: null,
+          snoozeUntil: null
+        }
+      };
+       let state = loadState();
+      let lastEvaluation = null;
+       const els = {
+        headerSubtitle: document.getElementById("headerSubtitle"),
+        headerLocationBtn: document.getElementById("headerLocationBtn"),
+        headerLocationText: document.getElementById("headerLocationText"),
+        notificationBanner: document.getElementById("notificationBanner"),
+        notifTitle: document.getElementById("notifTitle"),
+        notifBody: document.getElementById("notifBody"),
+        notifCloseBtn: document.getElementById("notifCloseBtn"),
+        btnMarkCovered: document.getElementById("btnMarkCovered"),
+        btnSnooze30: document.getElementById("btnSnooze30"),
+        viewDashboard: document.getElementById("viewDashboard"),
+        viewSettings: document.getElementById("viewSettings"),
+        statusCard: document.getElementById("statusCard"),
+        nightWindowBadge: document.getElementById("nightWindowBadge"),
+        nightStateBadge: document.getElementById("nightStateBadge"),
+        statusIconWrap: document.getElementById("statusIconWrap"),
+        statusHeadline: document.getElementById("statusHeadline"),
+        statusSubline: document.getElementById("statusSubline"),
+        metricGlassTemp: document.getElementById("metricGlassTemp"),
+        metricGlassTime: document.getElementById("metricGlassTime"),
+        metricAirTemp: document.getElementById("metricAirTemp"),
+        metricMoisture: document.getElementById("metricMoisture"),
+        statusReason: document.getElementById("statusReason"),
+        btnLiveCheck: document.getElementById("btnLiveCheck"),
+        btnDashboardCovered: document.getElementById("btnDashboardCovered"),
+        btnSimulateAlert: document.getElementById("btnSimulateAlert"),
+        sensSummaryBadge: document.getElementById("sensSummaryBadge"),
+        hourlyTimeline: document.getElementById("hourlyTimeline"),
+        activeLocLabel: document.getElementById("activeLocLabel"),
+        activeLocCoords: document.getElementById("activeLocCoords"),
+        btnUseGPS: document.getElementById("btnUseGPS"),
+        toggleUseHome: document.getElementById("toggleUseHome"),
+        homeSavedHint: document.getElementById("homeSavedHint"),
+        citySearchInput: document.getElementById("citySearchInput"),
+        btnSearchCity: document.getElementById("btnSearchCity"),
+        searchResults: document.getElementById("searchResults"),
+        btnSaveCurrentAsHome: document.getElementById("btnSaveCurrentAsHome"),
+        inputWarningTime: document.getElementById("inputWarningTime"),
+        inputDepWeekday: document.getElementById("inputDepWeekday"),
+        toggleWeekendTime: document.getElementById("toggleWeekendTime"),
+        weekendTimeRow: document.getElementById("weekendTimeRow"),
+        inputDepWeekend: document.getElementById("inputDepWeekend"),
+        sensSlider: document.getElementById("sensSlider"),
+        sensDescBox: document.getElementById("sensDescBox"),
+        notifPermStatus: document.getElementById("notifPermStatus"),
+        btnRequestNotifPerm: document.getElementById("btnRequestNotifPerm"),
+        toast: document.getElementById("toast")
+      };
+       function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const base = raw
+            ? {
+                settings: { ...defaultState.settings, ...(JSON.parse(raw).settings || {}) },
+                runtime: { ...defaultState.runtime, ...(JSON.parse(raw).runtime || {}) }
+              }
+            : structuredClone(defaultState);
+           if (window.AndroidBridge && window.AndroidBridge.getNativeRuntimeOverrides) {
+            const ov = JSON.parse(window.AndroidBridge.getNativeRuntimeOverrides());
+            if (ov.coveredNightKey) base.runtime.coveredNightKey = ov.coveredNightKey;
+            if (ov.snoozeUntil) base.runtime.snoozeUntil = ov.snoozeUntil;
+          }
+          return base;
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+       function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (window.AndroidBridge && window.AndroidBridge.syncSettings) {
+            window.AndroidBridge.syncSettings(JSON.stringify(state));
+          }
+        } catch (e) {
+          console.warn("Konnte Einstellungen nicht speichern:", e);
+        }
+      }
+       function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => els.toast.classList.remove("show"), 3000);
+      }
+       function formatTemp(val) {
+        if (val === null || val === undefined || Number.isNaN(val)) return "–";
+        const sign = val > 0 ? "+" : "";
+        return `${sign}${val.toFixed(1).replace(".", ",")} °C`;
+      }
+       function formatTimeHM(date) {
+        return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+      }
+       function parseLocalISO(isoStr) {
+        const [datePart, timePart] = isoStr.split("T");
+        const [y, m, d] = datePart.split("-").map(Number);
+        const [hh, mm] = timePart.split(":").map(Number);
+        return new Date(y, m - 1, d, hh, mm, 0, 0);
+      }
+       function getActiveLocation() {
+        if (state.settings.useHomeLocation && state.settings.homeLocation) {
+          return { ...state.settings.homeLocation, source: "Zuhause" };
+        }
+        return { ...state.settings.gpsLocation, source: state.settings.gpsLocation.isFallback ? "Standard" : "GPS" };
+      }
+       function getDepartureTimeForDate(date) {
+        const day = date.getDay();
+        const isWeekend = day === 0 || day === 6;
+        const timeStr = (state.settings.separateWeekend && isWeekend)
+          ? state.settings.depWeekend
+          : state.settings.depWeekday;
+        const [hh, mm] = timeStr.split(":").map(Number);
+        return { hh, mm, timeStr };
+      }
+       function getNightWindow(now = new Date()) {
+        const todayDepInfo = getDepartureTimeForDate(now);
+        const todayDep = new Date(now.getFullYear(), now.getMonth(), now.getDate(), todayDepInfo.hh, todayDepInfo.mm, 0, 0);
+         let start, end, nightKey, label;
+         if (now < todayDep) {
+          start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), 0, 0, 0);
+          end = todayDep;
+          const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+          nightKey = `${yesterday.getFullYear()}-${yesterday.getMonth() + 1}-${yesterday.getDate()}`;
+          label = `Heute ${formatTimeHM(start)} – ${todayDepInfo.timeStr} Uhr`;
+        } else {
+          const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+          const tomDepInfo = getDepartureTimeForDate(tomorrow);
+          start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0, 0);
+          end = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate(), tomDepInfo.hh, tomDepInfo.mm, 0, 0);
+          nightKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+          label = `Heute 20:00 – Morgen ${tomDepInfo.timeStr} Uhr`;
+        }
+         return { start, end, nightKey, label };
+      }
+       function evaluateFrostRisk(hourlyData, windowInfo, sensIndex) {
+        const sens = SENSITIVITY_LEVELS[sensIndex] || SENSITIVITY_LEVELS[1];
+        const times = hourlyData.time || [];
+        const temps = hourlyData.temperature_2m || [];
+        const dews = hourlyData.dew_point_2m || [];
+        const soils = hourlyData.soil_temperature_0cm || [];
+        const hums = hourlyData.relative_humidity_2m || [];
+         const hours = [];
+        for (let i = 0; i < times.length; i++) {
+          const dt = parseLocalISO(times[i]);
+          if (dt >= windowInfo.start && dt <= windowInfo.end) {
+            const temp2m = temps[i];
+            const dewPoint = dews[i];
+            const soilTemp = soils[i];
+            const humidity = hums[i];
+             if (temp2m === null || temp2m === undefined) continue;
+             const hasSoil = soilTemp !== null && soilTemp !== undefined && !Number.isNaN(soilTemp);
+            const glassTemp = hasSoil
+              ? Math.min(temp2m - 2.5, soilTemp)
+              : (temp2m - 3.0);
+             const moistureCondition = (glassTemp <= dewPoint) || (humidity >= 85);
+             let risk = "none";
+            if (moistureCondition) {
+              if (glassTemp <= sens.highMax) {
+                risk = "high";
+              } else if (glassTemp <= sens.moderateMax) {
+                risk = "moderate";
+              }
+            }
+             hours.push({
+              dt,
+              timeLabel: formatTimeHM(dt),
+              temp2m,
+              dewPoint,
+              soilTemp: hasSoil ? soilTemp : null,
+              humidity,
+              glassTemp,
+              moistureCondition,
+              risk
+            });
+          }
+        }
+         if (hours.length === 0) {
+          throw new Error("Keine stündlichen Wetterdaten für das Nachtfenster gefunden.");
+        }
+         const hasHigh = hours.some(h => h.risk === "high");
+        const hasModerate = hours.some(h => h.risk === "moderate");
+        const overallRisk = hasHigh ? "high" : (hasModerate ? "moderate" : "none");
+         let keyHour;
+        if (overallRisk !== "none") {
+          const matchingHours = hours.filter(h => h.risk === overallRisk);
+          keyHour = matchingHours.reduce((min, cur) => cur.glassTemp < min.glassTemp ? cur : min, matchingHours[0]);
+        } else {
+          keyHour = hours.reduce((min, cur) => cur.glassTemp < min.glassTemp ? cur : min, hours[0]);
+        }
+         const coldestOverall = hours.reduce((min, cur) => cur.glassTemp < min.glassTemp ? cur : min, hours[0]);
+         let reason = "";
+        const moistureTxt = keyHour.glassTemp <= keyHour.dewPoint
+          ? `Scheibe unter Taupunkt (${formatTemp(keyHour.dewPoint)})`
+          : `hohe Luftfeuchte (${Math.round(keyHour.humidity)} %)`;
+         if (overallRisk === "high") {
+          reason = `Um ${keyHour.timeLabel} Uhr sinkt die Scheibentemperatur auf ca. ${formatTemp(keyHour.glassTemp)} (${moistureTxt}). Starke Eis-/Reifbildung sehr wahrscheinlich.`;
+        } else if (overallRisk === "moderate") {
+          reason = `Um ${keyHour.timeLabel} Uhr werden ca. ${formatTemp(keyHour.glassTemp)} an der Scheibe erreicht (${moistureTxt}). Leichter Reifansatz möglich.`;
+        } else {
+          if (coldestOverall.glassTemp <= sens.moderateMax && !coldestOverall.moistureCondition) {
+            reason = `Tiefste Scheibentemp. ca. ${formatTemp(coldestOverall.glassTemp)} um ${coldestOverall.timeLabel} Uhr, aber zu trocken für Reif (${Math.round(coldestOverall.humidity)} % rF, Taupunkt ${formatTemp(coldestOverall.dewPoint)}).`;
+          } else {
+            reason = `Tiefste Scheibentemp. ca. ${formatTemp(coldestOverall.glassTemp)} um ${coldestOverall.timeLabel} Uhr – über dem Warnschwellenwert (${formatTemp(sens.moderateMax)}).`;
+          }
+        }
+         return {
+          overallRisk,
+          keyHour,
+          coldestOverall,
+          hours,
+          reason,
+          windowInfo,
+          sensitivity: sens,
+          checkedAt: new Date()
+        };
+      }
+       async function fetchWeatherForLocation(lat, lon) {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&hourly=temperature_2m,dew_point_2m,soil_temperature_0cm,relative_humidity_2m&timezone=auto&forecast_days=2`;
+        const resp = await fetch(url);
+        if (!resp.ok) {
+          throw new Error(`Open-Meteo Fehler (${resp.status})`);
+        }
+        return resp.json();
+      }
+       async function runLiveCheck({ triggerNotification = false, isScheduled = false } = {}) {
+        const loc = getActiveLocation();
+        setLiveCheckLoading(true);
+        try {
+          const data = await fetchWeatherForLocation(loc.lat, loc.lon);
+          const windowInfo = getNightWindow(new Date());
+          const evaluation = evaluateFrostRisk(data.hourly, windowInfo, state.settings.sensitivityIndex);
+          lastEvaluation = evaluation;
+          renderDashboard(evaluation);
+           const isCovered = state.runtime.coveredNightKey === windowInfo.nightKey;
+          if (triggerNotification && evaluation.overallRisk !== "none" && !isCovered) {
+            fireFrostNotification(evaluation);
+            if (isScheduled) {
+              state.runtime.warnedNightKey = windowInfo.nightKey;
+              saveState();
+            }
+          } else if (triggerNotification && !isScheduled && evaluation.overallRisk === "none") {
+            showToast("Live-Check: Keine Frostgefahr für heute Nacht!");
+          }
+        } catch (err) {
+          console.error(err);
+          showToast("Fehler beim Abrufen der Wetterdaten.");
+          els.statusHeadline.textContent = "Abruf fehlgeschlagen";
+          els.statusReason.textContent = err.message || "Bitte Internetverbindung prüfen.";
+        } finally {
+          setLiveCheckLoading(false);
+        }
+      }
+       function setLiveCheckLoading(loading) {
+        els.btnLiveCheck.disabled = loading;
+        if (loading) {
+          els.btnLiveCheck.innerHTML = `<div class="spinner"></div><span>Prüfe Open-Meteo…</span>`;
+        } else {
+          els.btnLiveCheck.innerHTML = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span>Jetzt live prüfen</span>`;
+        }
+      }
+       function renderDashboard(evalData) {
+        if (!evalData) return;
+         const { overallRisk, keyHour, hours, reason, windowInfo, sensitivity, checkedAt } = evalData;
+        els.nightWindowBadge.textContent = windowInfo.label;
+        els.sensSummaryBadge.textContent = sensitivity.label;
+        els.headerSubtitle.textContent = `Aktualisiert ${formatTimeHM(checkedAt)} Uhr`;
+         els.statusCard.classList.remove("risk-none", "risk-moderate", "risk-high");
+        els.statusCard.classList.add(`risk-${overallRisk}`);
+         if (overallRisk === "none") {
+          els.statusHeadline.textContent = "Keine Gefahr";
+          els.statusSubline.textContent = "Du musst heute Abend nichts abdecken.";
+          els.statusIconWrap.innerHTML = `
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>`;
+        } else if (overallRisk === "moderate") {
+          els.statusHeadline.textContent = "Leichte Reifgefahr";
+          els.statusSubline.textContent = "Abdecken empfohlen, um morgens Zeit zu sparen.";
+          els.statusIconWrap.innerHTML = `
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>`;
+        } else {
+          els.statusHeadline.textContent = "Hohe Frostgefahr – Scheibe abdecken!";
+          els.statusSubline.textContent = "Ohne Schutz droht morgens Eiskratzen.";
+          els.statusIconWrap.innerHTML = `
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="2" x2="12" y2="22"/>
+              <path d="m17 5-5 5-5-5"/>
+              <path d="m17 19-5-5-5 5"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="m5 7 5 5-5 5"/>
+              <path d="m19 7-5 5 5 5"/>
+            </svg>`;
+        }
+         els.metricGlassTemp.textContent = formatTemp(keyHour.glassTemp);
+        els.metricGlassTime.textContent = `um ${keyHour.timeLabel} Uhr` + (keyHour.soilTemp !== null ? ` (Boden ${formatTemp(keyHour.soilTemp)})` : "");
+        els.metricAirTemp.textContent = formatTemp(keyHour.temp2m);
+        els.metricMoisture.textContent = `Tau ${formatTemp(keyHour.dewPoint)} · ${Math.round(keyHour.humidity)} % rF`;
+        els.statusReason.textContent = reason;
+         els.hourlyTimeline.innerHTML = hours.map(h => {
+          const isColdest = h.timeLabel === keyHour.timeLabel;
+          return `
+            <div class="hour-chip ${isColdest ? "is-coldest" : ""}">
+              <div class="hour-time">${h.timeLabel}</div>
+              <div class="hour-glass">${formatTemp(h.glassTemp).replace(" °C", "°")}</div>
+              <div class="hour-air">Luft ${formatTemp(h.temp2m).replace(" °C", "°")}</div>
+              <div class="hour-hum">${Math.round(h.humidity)} %</div>
+              <div class="risk-dot dot-${h.risk}" title="Risiko: ${h.risk}"></div>
+            </div>
+          `;
+        }).join("");
+         updateNightStateBadge();
+      }
+       function updateNightStateBadge() {
+        const win = getNightWindow(new Date());
+        const isCovered = state.runtime.coveredNightKey === win.nightKey;
+        const snoozeUntil = state.runtime.snoozeUntil;
+         els.nightStateBadge.className = "state-badge";
+        if (isCovered) {
+          els.nightStateBadge.classList.add("covered");
+          els.nightStateBadge.textContent = "✓ Abgedeckt";
+        } else if (snoozeUntil && snoozeUntil > Date.now()) {
+          const minsLeft = Math.max(1, Math.ceil((snoozeUntil - Date.now()) / 60000));
+          els.nightStateBadge.classList.add("snoozed");
+          els.nightStateBadge.textContent = `⏰ Erinnerung in ${minsLeft} Min.`;
+        } else {
+          els.nightStateBadge.textContent = "";
+        }
+      }
+       function fireFrostNotification(evalData, isSimulated = false) {
+        const risk = evalData ? evalData.overallRisk : "high";
+        const glassTempTxt = evalData ? formatTemp(evalData.keyHour.glassTemp) : "−2,3 °C";
+        const timeTxt = evalData ? evalData.keyHour.timeLabel : "06:00";
+         const title = risk === "high"
+          ? "❄️ Hohe Frostgefahr – Scheibe abdecken!"
+          : "⚠️ Leichte Reifgefahr heute Nacht";
+         const body = isSimulated && (!evalData || evalData.overallRisk === "none")
+          ? `Test-Benachrichtigung: Bei ca. ${glassTempTxt} um ${timeTxt} Uhr solltest du die Windschutzscheibe abdecken.`
+          : `Geschätzte tiefste Scheibentemperatur: ${glassTempTxt} um ${timeTxt} Uhr. Jetzt abdecken, um morgens nicht zu kratzen.`;
+         els.notifTitle.textContent = title;
+        els.notifBody.textContent = body;
+        els.notificationBanner.classList.add("visible");
+         if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            const notif = new Notification(title, {
+              body,
+              tag: "windshield-protector-frost",
+              requireInteraction: true
+            });
+            notif.onclick = () => {
+              window.focus();
+              notif.close();
+            };
+          } catch (e) {
+            console.warn("Native Notification fehlgeschlagen:", e);
+          }
+        }
+      }
+       function markTonightCovered() {
+        const win = getNightWindow(new Date());
+        state.runtime.coveredNightKey = win.nightKey;
+        state.runtime.snoozeUntil = null;
+        saveState();
+        els.notificationBanner.classList.remove("visible");
+        updateNightStateBadge();
+        showToast("Super! Scheibe für heute Nacht als abgedeckt markiert.");
+      }
+       function snooze30Minutes() {
+        state.runtime.snoozeUntil = Date.now() + 30 * 60 * 1000;
+        saveState();
+        els.notificationBanner.classList.remove("visible");
+        updateNightStateBadge();
+        showToast("Erinnerung in 30 Minuten geplant.");
+      }
+       function requestGPSLocation(silent = false) {
+        if (!("geolocation" in navigator)) {
+          if (!silent) showToast("Geolocation wird nicht unterstützt.");
+          return;
+        }
+        if (!silent) showToast("Ermittle GPS-Standort…");
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const lat = Number(pos.coords.latitude.toFixed(4));
+            const lon = Number(pos.coords.longitude.toFixed(4));
+            let name = "Aktueller GPS-Standort";
+            try {
+              const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=de`);
+              if (rev.ok) {
+                const json = await rev.json();
+                const addr = json.address || {};
+                name = addr.city || addr.town || addr.village || addr.municipality || "GPS-Standort";
+              }
+            } catch {}
+            state.settings.gpsLocation = { name, lat, lon, isFallback: false };
+            state.settings.useHomeLocation = false;
+            saveState();
+            syncLocationUI();
+            if (!silent) showToast(`Standort aktualisiert: ${name}`);
+            runLiveCheck();
+          },
+          (err) => {
+            console.warn("GPS Fehler:", err);
+            if (!silent) showToast("GPS nicht freigegeben – nutze gespeicherten Ort.");
+          },
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+        );
+      }
+       async function searchCity() {
+        const query = els.citySearchInput.value.trim();
+        if (query.length < 2) {
+          showToast("Bitte mindestens 2 Zeichen eingeben.");
+          return;
+        }
+        els.searchResults.innerHTML = `<div style="font-size:0.8rem;color:var(--text-secondary);">Suche „${query}“…</div>`;
+        try {
+          const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=de&format=json`;
+          const resp = await fetch(url);
+          const data = await resp.json();
+          const results = data.results || [];
+          if (results.length === 0) {
+            els.searchResults.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);">Keine Orte gefunden.</div>`;
+            return;
+          }
+          els.searchResults.innerHTML = "";
+          results.forEach(item => {
+            const btn = document.createElement("button");
+            btn.className = "search-result-item";
+            const region = [item.admin1, item.country].filter(Boolean).join(", ");
+            btn.innerHTML = `
+              <span><strong>${item.name}</strong> <span style="color:var(--text-secondary);font-size:0.78rem;">${region}</span></span>
+              <span style="color:var(--accent-blue);font-size:0.78rem;">Speichern</span>
+            `;
+            btn.addEventListener("click", () => {
+              state.settings.homeLocation = {
+                name: `${item.name} (Zuhause)`,
+                lat: Number(item.latitude.toFixed(4)),
+                lon: Number(item.longitude.toFixed(4))
+              };
+              state.settings.useHomeLocation = true;
+              saveState();
+              els.searchResults.innerHTML = "";
+              els.citySearchInput.value = "";
+              syncLocationUI();
+              showToast(`„${item.name}“ als Zuhause gespeichert!`);
+              runLiveCheck();
+            });
+            els.searchResults.appendChild(btn);
+          });
+        } catch {
+          els.searchResults.innerHTML = `<div style="font-size:0.8rem;color:var(--danger-red);">Suche fehlgeschlagen.</div>`;
+        }
+      }
+       function syncLocationUI() {
+        const loc = getActiveLocation();
+        els.headerLocationText.textContent = loc.name;
+        els.activeLocLabel.textContent = `${loc.name} (${loc.source})`;
+        els.activeLocCoords.textContent = `${loc.lat.toFixed(3)}° N, ${loc.lon.toFixed(3)}° O`;
+         els.toggleUseHome.checked = Boolean(state.settings.useHomeLocation && state.settings.homeLocation);
+        els.toggleUseHome.disabled = !state.settings.homeLocation;
+        els.homeSavedHint.textContent = state.settings.homeLocation
+          ? `Gespeichert: ${state.settings.homeLocation.name}`
+          : "Noch kein fester Ort gespeichert";
+      }
+       function syncSettingsUI() {
+        els.inputWarningTime.value = state.settings.warningTime;
+        els.inputDepWeekday.value = state.settings.depWeekday;
+        els.inputDepWeekend.value = state.settings.depWeekend;
+        els.toggleWeekendTime.checked = state.settings.separateWeekend;
+        els.weekendTimeRow.style.display = state.settings.separateWeekend ? "flex" : "none";
+         const sIdx = state.settings.sensitivityIndex;
+        els.sensSlider.value = sIdx;
+        document.querySelectorAll(".sens-pill").forEach(p => {
+          p.classList.toggle("active", Number(p.dataset.sens) === sIdx);
+        });
+        els.sensDescBox.textContent = SENSITIVITY_LEVELS[sIdx].desc;
+        els.sensSummaryBadge.textContent = SENSITIVITY_LEVELS[sIdx].label;
+         syncLocationUI();
+        updateNotifPermissionUI();
+      }
+       function updateNotifPermissionUI() {
+        if (window.AndroidBridge) {
+          els.notifPermStatus.textContent = "Über Android-Hintergrunddienst aktiv ✓";
+          els.btnRequestNotifPerm.style.display = "none";
+          return;
+        }
+        if (!("Notification" in window)) {
+          els.notifPermStatus.textContent = "Vom Browser nicht unterstützt (In-App-Banner aktiv)";
+          els.btnRequestNotifPerm.disabled = true;
+          return;
+        }
+        const perm = Notification.permission;
+        if (perm === "granted") {
+          els.notifPermStatus.textContent = "Erlaubt ✓";
+          els.btnRequestNotifPerm.textContent = "Aktiv";
+          els.btnRequestNotifPerm.disabled = true;
+        } else if (perm === "denied") {
+          els.notifPermStatus.textContent = "Blockiert (im Browser erlauben)";
+          els.btnRequestNotifPerm.textContent = "Blockiert";
+          els.btnRequestNotifPerm.disabled = true;
+        } else {
+          els.notifPermStatus.textContent = "Noch nicht aktiviert";
+          els.btnRequestNotifPerm.textContent = "Aktivieren";
+          els.btnRequestNotifPerm.disabled = false;
+        }
+      }
+       function switchTab(tabName) {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tabName);
+        });
+        els.viewDashboard.classList.toggle("active", tabName === "dashboard");
+        els.viewSettings.classList.toggle("active", tabName === "settings");
+      }
+       function startScheduler() {
+        setInterval(() => {
+          const now = new Date();
+          const currentHM = formatTimeHM(now);
+          const win = getNightWindow(now);
+           if (state.runtime.snoozeUntil && Date.now() >= state.runtime.snoozeUntil) {
+            state.runtime.snoozeUntil = null;
+            saveState();
+            if (state.runtime.coveredNightKey !== win.nightKey) {
+              runLiveCheck({ triggerNotification: true, isScheduled: false });
+            }
+          }
+           if (
+            currentHM === state.settings.warningTime &&
+            state.runtime.warnedNightKey !== win.nightKey &&
+            state.runtime.coveredNightKey !== win.nightKey
+          ) {
+            runLiveCheck({ triggerNotification: true, isScheduled: true });
+          }
+           updateNightStateBadge();
+        }, 15000);
+      }
+       document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+       els.headerLocationBtn.addEventListener("click", () => switchTab("settings"));
+      els.btnLiveCheck.addEventListener("click", () => runLiveCheck({ triggerNotification: true, isScheduled: false }));
+      els.btnSimulateAlert.addEventListener("click", () => {
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().then(updateNotifPermissionUI);
+        }
+        fireFrostNotification(lastEvaluation, true);
+      });
+       els.btnDashboardCovered.addEventListener("click", markTonightCovered);
+      els.btnMarkCovered.addEventListener("click", markTonightCovered);
+      els.btnSnooze30.addEventListener("click", snooze30Minutes);
+      els.notifCloseBtn.addEventListener("click", () => els.notificationBanner.classList.remove("visible"));
+       els.btnUseGPS.addEventListener("click", () => requestGPSLocation(false));
+      els.btnSearchCity.addEventListener("click", searchCity);
+      els.citySearchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") searchCity(); });
+       els.btnSaveCurrentAsHome.addEventListener("click", () => {
+        const gps = state.settings.gpsLocation;
+        state.settings.homeLocation = {
+          name: `${gps.name.replace(" (Standard)", "")} (Zuhause)`,
+          lat: gps.lat,
+          lon: gps.lon
+        };
+        state.settings.useHomeLocation = true;
+        saveState();
+        syncLocationUI();
+        showToast("Aktueller Standort als „Zuhause“ gespeichert.");
+      });
+       els.toggleUseHome.addEventListener("change", () => {
+        state.settings.useHomeLocation = els.toggleUseHome.checked;
+        saveState();
+        syncLocationUI();
+        runLiveCheck();
+      });
+       els.inputWarningTime.addEventListener("change", () => {
+        if (els.inputWarningTime.value) {
+          state.settings.warningTime = els.inputWarningTime.value;
+          saveState();
+          showToast(`Warnzeit auf ${state.settings.warningTime} Uhr gesetzt.`);
+        }
+      });
+       els.inputDepWeekday.addEventListener("change", () => {
+        if (els.inputDepWeekday.value) {
+          state.settings.depWeekday = els.inputDepWeekday.value;
+          saveState();
+          runLiveCheck();
+        }
+      });
+       els.toggleWeekendTime.addEventListener("change", () => {
+        state.settings.separateWeekend = els.toggleWeekendTime.checked;
+        els.weekendTimeRow.style.display = state.settings.separateWeekend ? "flex" : "none";
+        saveState();
+        runLiveCheck();
+      });
+       els.inputDepWeekend.addEventListener("change", () => {
+        if (els.inputDepWeekend.value) {
+          state.settings.depWeekend = els.inputDepWeekend.value;
+          saveState();
+          runLiveCheck();
+        }
+      });
+       function setSensitivity(idx) {
+        state.settings.sensitivityIndex = idx;
+        saveState();
+        syncSettingsUI();
+        if (lastEvaluation) runLiveCheck();
+      }
+       els.sensSlider.addEventListener("input", () => setSensitivity(Number(els.sensSlider.value)));
+      document.querySelectorAll(".sens-pill").forEach(pill => {
+        pill.addEventListener("click", () => setSensitivity(Number(pill.dataset.sens)));
+      });
+       els.btnRequestNotifPerm.addEventListener("click", async () => {
+        if (!("Notification" in window)) return;
+        const perm = await Notification.requestPermission();
+        updateNotifPermissionUI();
+        if (perm === "granted") showToast("Benachrichtigungen aktiviert!");
+      });
+       // Init
+      saveState();
+      syncSettingsUI();
+      if (!state.settings.useHomeLocation && state.settings.gpsLocation.isFallback) {
+        requestGPSLocation(true);
+      }
+      runLiveCheck();
+      startScheduler();
+    })();
+  </script> </body> </html>
